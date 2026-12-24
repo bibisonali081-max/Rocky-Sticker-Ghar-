@@ -2,11 +2,6 @@ name: Build Rocky Sticker Ghar App APK
 
 on:
   workflow_dispatch:
-    inputs:
-      catalog_url:
-        description: 'GitHub Pages URL'
-        required: true
-        default: 'https://bibisonali081-max.github.io/Rocky-Sticker-Ghar-/'
 
 jobs:
   build:
@@ -26,30 +21,24 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Create Capacitor WebView Project
+      - name: Build Offline-Ready Capacitor App
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "রকি স্টিকার ঘর" "com.rockysticker.shop" --web-dir=www
+
           mkdir -p www
-          cat > www/index.html <<EOF
-          <!DOCTYPE html><html><head><meta charset="utf-8">
-          <meta http-equiv="refresh" content="0;url=${{ inputs.catalog_url }}">
-          <script>location.replace("${{ inputs.catalog_url }}");</script>
-          </head><body></body></html>
-          EOF
+          cp index.html www/index.html
+          [ -f logo.png ] && cp logo.png www/logo.png
+          [ -f owner.jpg ] && cp owner.jpg www/owner.jpg
+
           npx cap add android
 
-          mkdir -p android/app/src/main/assets
           cat > android/app/src/main/assets/capacitor.config.json <<EOF
           {
             "appId": "com.rockysticker.shop",
             "appName": "রকি স্টিকার ঘর",
-            "webDir": "www",
-            "server": {
-              "url": "${{ inputs.catalog_url }}",
-              "cleartext": true
-            }
+            "webDir": "www"
           }
           EOF
 
@@ -63,29 +52,25 @@ jobs:
           </resources>
           EOF
 
-          python3 -m pip install --upgrade pip pillow
-          python3 - <<'EOF'
-          from PIL import Image
-          import os
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
 
-          src = "logo.png"
-          if os.path.exists(src):
-              img = Image.open(src).convert("RGBA")
-              sizes = {
-                  "mipmap-mdpi": 48,
-                  "mipmap-hdpi": 72,
-                  "mipmap-xhdpi": 96,
-                  "mipmap-xxhdpi": 144,
-                  "mipmap-xxxhdpi": 192,
-              }
-              for folder, px in sizes.items():
-                  out_dir = f"android/app/src/main/res/{folder}"
-                  os.makedirs(out_dir, exist_ok=True)
-                  resized = img.resize((px, px), Image.Resampling.LANCZOS)
-                  resized.save(f"{out_dir}/ic_launcher.png")
-                  resized.save(f"{out_dir}/ic_launcher_round.png")
-                  resized.save(f"{out_dir}/ic_launcher_foreground.png")
-          EOF
+          if [ -f logo.png ]; then
+            for d in mipmap-mdpi:48 mipmap-hdpi:72 mipmap-xhdpi:96 mipmap-xxhdpi:144 mipmap-xxxhdpi:192; do
+              folder="${d%%:*}"
+              px="${d##*:}"
+              out="android/app/src/main/res/$folder"
+              mkdir -p "$out"
+              if command -v convert >/dev/null 2>&1; then
+                convert logo.png -resize "${px}x${px}!" "$out/ic_launcher.png"
+                convert logo.png -resize "${px}x${px}!" "$out/ic_launcher_round.png"
+                convert logo.png -resize "${px}x${px}!" "$out/ic_launcher_foreground.png"
+              else
+                cp logo.png "$out/ic_launcher.png"
+                cp logo.png "$out/ic_launcher_round.png"
+                cp logo.png "$out/ic_launcher_foreground.png"
+              fi
+            done
+          fi
 
           npx cap copy android
 
