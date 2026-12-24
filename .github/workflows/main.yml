@@ -63,6 +63,7 @@ jobs:
           </resources>
           EOF
 
+          python3 -m pip install --upgrade pip pillow
           python3 - <<'EOF'
           from PIL import Image
           import os
