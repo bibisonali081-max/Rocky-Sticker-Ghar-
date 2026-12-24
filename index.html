@@ -3,22 +3,141 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>রকি স্টিকার ঘর</title>
+  <title>রকি স্টিকার ঘর — Store Pickup</title>
   <style>
-    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#f8fafc;padding:20px}
-    .box{max-width:520px;margin:0 auto;background:#131b2e;border-radius:16px;padding:20px;text-align:center}
-    .logo{width:100%;max-width:260px;border-radius:14px;display:block;margin:0 auto 14px}
-    h1{margin:0 0 6px;font-size:1.4rem}
-    p{margin:0 0 14px;color:#cbd5e1;font-size:.95rem}
-    .btn{display:inline-block;background:#f59e0b;color:#0b1020;font-weight:700;padding:12px 18px;border-radius:10px;text-decoration:none}
+    :root{--bg:#0b1020;--card:#131b2e;--line:#25324d;--accent:#f59e0b;--text:#f8fafc;--muted:#cbd5e1;--ok:#22c55e}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:14px 14px 110px}
+    .wrap{max-width:640px;margin:0 auto}
+    .hero,.card,.owner-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+    .hero-top{display:flex;gap:12px;align-items:center}
+    .logo{width:76px;height:76px;border-radius:14px;object-fit:cover;border:2px solid var(--accent);flex-shrink:0}
+    h1{margin:0;font-size:1.3rem}
+    .sub{margin:4px 0 0;color:var(--muted);font-size:.9rem;line-height:1.4}
+    .badge{display:inline-block;margin-top:8px;background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.4);padding:4px 10px;border-radius:999px;font-size:.78rem}
+    .owner-box{display:flex;gap:12px;align-items:center}
+    .owner-img{width:74px;height:74px;border-radius:14px;object-fit:cover;border:1px solid var(--line);flex-shrink:0}
+    .owner-title{font-weight:700;font-size:1rem;margin:0 0 4px}
+    .owner-desc{margin:0;color:var(--muted);font-size:.86rem;line-height:1.45}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .btn{display:block;text-align:center;text-decoration:none;padding:11px 12px;border-radius:12px;font-weight:700;font-size:.9rem;border:0;cursor:pointer}
+    .btn-gold{background:var(--accent);color:#0b1020}
+    .btn-dark{background:#1e293b;color:var(--text);border:1px solid var(--line)}
+    .search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0d1426;color:var(--text);font-size:.95rem;margin-bottom:10px}
+    .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+    .cat{background:#1e293b;color:var(--muted);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:.84rem;white-space:nowrap;cursor:pointer}
+    .cat.active{background:var(--accent);color:#0b1020;font-weight:700;border-color:var(--accent)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+    .item h3{margin:0 0 4px;font-size:.98rem}
+    .item p{margin:0 0 10px;color:var(--muted);font-size:.82rem;line-height:1.35}
+    .price{color:#fde68a;font-weight:700;font-size:.9rem;margin-bottom:8px}
+    .add{width:100%;padding:9px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
+    .pickup-form input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0d1426;color:var(--text);margin-bottom:8px}
+    .bar{position:fixed;left:0;right:0;bottom:0;background:#0f172a;border-top:1px solid var(--line);padding:10px 14px;z-index:20}
+    .bar-inner{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .bar-info{font-size:.88rem}
+    .bar-info strong{color:var(--ok)}
   </style>
 </head>
 <body>
-  <div class="box">
-    <img class="logo" src="./logo.png" alt="RSG Rocky Sticker Ghar" />
-    <h1>রকি স্টিকার ঘর</h1>
-    <p>শক্তিপুর হাই স্কুল মোড়, মুর্শিদাবাদ — Store Pickup &amp; Custom Sticker Shop</p>
-    <a class="btn" href="https://wa.me/91?text=Rocky%20Sticker%20Ghar%20Pickup">অর্ডার / পিকআপ তথ্য</a>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <img class="logo" src="./logo.png" alt="RSG Logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>রকি স্টিকার ঘর</h1>
+          <div class="sub">শক্তিপুর হাই স্কুল মোড়, রামনগর ঘাট → চাঁদপাড়া রোড, মুর্শিদাবাদ</div>
+          <span class="badge">দোকান থেকে সরাসরি পিকআপ ও কাস্টম কাজ</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-gold" href="https://maps.google.com/?q=Saktipur+High+School+More+Murshidabad" target="_blank" rel="noopener">দোকানের লোকেশন</a>
+        <a class="btn btn-dark" href="#pickup-section">পিকআপ বুকিং</a>
+      </div>
+    </section>
+
+    <section class="owner-box">
+      <img class="owner-img" src="./owner.jpg" alt="Rocky Sticker Ghar Owner" onerror="this.style.display='none'" />
+      <div>
+        <div class="owner-title">দোকান চেনার পরিচিতি — রকি (RSG)</div>
+        <p class="owner-desc">প্রথমবার আসা কাস্টমাররা শক্তিপুর হাই স্কুল মোড়ে RSG সাইনবোর্ড ও প্রোফাইলের ছবি দেখে সহজেই দোকান চিনতে পারবেন। বাইক স্টিকার, কাস্টম ব্যাক কভার, প্রিন্ট ও পিকআপ—সবই এক ছাদের নিচে।</p>
+      </div>
+    </section>
+
+    <input id="search" class="search" type="search" placeholder="স্টিকার, হেলমেট, কভার, প্রিন্ট খুঁজুন..." />
+    <div id="cats" class="cats"></div>
+    <div id="items" class="grid"></div>
+
+    <section id="pickup-section" class="card pickup-form" style="margin-top:14px">
+      <h2 style="margin:0 0 8px;font-size:1.05rem">স্টোর পিকআপের তথ্য</h2>
+      <input id="custName" type="text" placeholder="আপনার নাম" />
+      <input id="custTime" type="text" placeholder="কখন দোকানে আসবেন (যেমন: বিকেল ৫টা)" />
+      <input id="custNote" type="text" placeholder="বাইক/মোবাইল মডেল বা কাস্টম নোট (ঐচ্ছিক)" />
+      <button class="btn btn-gold" style="width:100%" onclick="sendOrder()">WhatsApp-এ পিকআপ অর্ডার পাঠান</button>
+    </section>
   </div>
+
+  <div class="bar">
+    <div class="bar-inner">
+      <div class="bar-info">সিলেক্টেড: <strong id="count">0</strong> টি কাজ/পণ্য</div>
+      <button class="btn btn-gold" style="padding:9px 14px" onclick="sendOrder()">অর্ডার পাঠান</button>
+    </div>
+  </div>
+
+  <script>
+    const PHONE = "910000000000"; // প্রয়োজনে আপনার WhatsApp নম্বর বসান (91 + 10 ডিজিট)
+    const CATALOG = [
+      {id:1, name:"ফুল বাইক স্টিকার মডিফিকেশন", cat:"বাইক", price:"আলোচনা সাপেক্ষে", desc:"কাস্টম ডিজাইন ও ল্যামিনেশনসহ"},
+      {id:2, name:"হেলমেট ও ভাইজার গ্লাস", cat:"বাইক", price:"দোকানে দেখুন", desc:"রাইডিং সেফটি ও স্টাইলিশ ভিসার"},
+      {id:3, name:"ডিজাইনার বাইক কি ও লক সেট", cat:"বাইক", price:"দোকানে দেখুন", desc:"মডেল অনুযায়ী ফিটমেন্ট"},
+      {id:4, name:"কাস্টম মোবাইল ব্যাক স্টিকার", cat:"মোবাইল", price:"দোকানে দেখুন", desc:"নিজের ফটো বা ডিজাইনে কাটিং"},
+      {id:5, name:"সাবলিমেশন কভার / গিফট", cat:"মোবাইল", price:"দোকানে দেখুন", desc:"কাস্টম প্রিন্টেড কভার ও গিফট"},
+      {id:6, name:"ফটোকপি, ফটো ও PVC কার্ড", cat:"প্রিন্ট", price:"দোকানে দেখুন", desc:"দ্রুত প্রিন্ট ও পিকআপ সুবিধা"}
+    ];
+    const CATS = ["সব", "বাইক", "মোবাইল", "প্রিন্ট"];
+    let activeCat = "সব";
+    const cart = new Map();
+
+    function renderCats(){
+      const el = document.getElementById("cats");
+      el.innerHTML = CATS.map(c => `<button class="cat ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");
+    }
+    function setCat(c){ activeCat = c; renderCats(); renderItems(); }
+    function renderItems(){
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const list = CATALOG.filter(x => (activeCat==="সব" || x.cat===activeCat) && (!q || x.name.toLowerCase().includes(q) || x.desc.toLowerCase().includes(q)));
+      document.getElementById("items").innerHTML = list.map(x => {
+        const qty = cart.get(x.id) || 0;
+        return `<div class="item"><div><h3>${x.name}</h3><p>${x.desc}</p></div><div><div class="price">${x.price}</div><button class="add" onclick="addItem(${x.id})">${qty ? `যুক্ত আছে (${qty}) +` : "পিকআপে নিন"}</button></div></div>`;
+      }).join("");
+    }
+    function addItem(id){ cart.set(id, (cart.get(id)||0)+1); updateCount(); renderItems(); }
+    function updateCount(){
+      let total = 0;
+      cart.forEach(v => total += v);
+      document.getElementById("count").textContent = total;
+    }
+    function sendOrder(){
+      const name = document.getElementById("custName").value.trim() || "কাস্টমার";
+      const time = document.getElementById("custTime").value.trim() || "আজকের মধ্যে";
+      const note = document.getElementById("custNote").value.trim();
+      const lines = [];
+      cart.forEach((qty, id) => {
+        const item = CATALOG.find(x => x.id === id);
+        if(item) lines.push(`- ${item.name} x${qty}`);
+      });
+      const text = [
+        "নমস্কার রকি স্টিকার ঘর (শক্তিপুর হাই স্কুল মোড়),",
+        `নাম: ${name}`,
+        `পিকআপ সময়: ${time}`,
+        lines.length ? "পছন্দের কাজ/পণ্য:\n" + lines.join("\n") : "পছন্দের কাজ/পণ্য: দোকানে গিয়ে ঠিক করব",
+        note ? `নোট: ${note}` : ""
+      ].filter(Boolean).join("\n");
+      location.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
+    }
+    document.getElementById("search").addEventListener("input", renderItems);
+    renderCats(); renderItems();
+  </script>
 </body>
 </html>
