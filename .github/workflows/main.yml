@@ -1,0 +1,103 @@
+name: Build Rocky Sticker Ghar App APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      catalog_url:
+        description: 'GitHub Pages URL'
+        required: true
+        default: 'https://bibisonali081-max.github.io/Rocky-Sticker-Ghar-/'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Create Capacitor WebView Project
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "রকি স্টিকার ঘর" "com.rockysticker.shop" --web-dir=www
+          mkdir -p www
+          cat > www/index.html <<EOF
+          <!DOCTYPE html><html><head><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0;url=${{ inputs.catalog_url }}">
+          <script>location.replace("${{ inputs.catalog_url }}");</script>
+          </head><body></body></html>
+          EOF
+          npx cap add android
+
+          mkdir -p android/app/src/main/assets
+          cat > android/app/src/main/assets/capacitor.config.json <<EOF
+          {
+            "appId": "com.rockysticker.shop",
+            "appName": "রকি স্টিকার ঘর",
+            "webDir": "www",
+            "server": {
+              "url": "${{ inputs.catalog_url }}",
+              "cleartext": true
+            }
+          }
+          EOF
+
+          cat > android/app/src/main/res/values/strings.xml <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <string name="app_name">রকি স্টিকার ঘর</string>
+            <string name="title_activity_main">রকি স্টিকার ঘর</string>
+            <string name="package_name">com.rockysticker.shop</string>
+            <string name="custom_url_scheme">com.rockysticker.shop</string>
+          </resources>
+          EOF
+
+          python3 - <<'EOF'
+          from PIL import Image
+          import os
+
+          src = "logo.png"
+          if os.path.exists(src):
+              img = Image.open(src).convert("RGBA")
+              sizes = {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }
+              for folder, px in sizes.items():
+                  out_dir = f"android/app/src/main/res/{folder}"
+                  os.makedirs(out_dir, exist_ok=True)
+                  resized = img.resize((px, px), Image.Resampling.LANCZOS)
+                  resized.save(f"{out_dir}/ic_launcher.png")
+                  resized.save(f"{out_dir}/ic_launcher_round.png")
+                  resized.save(f"{out_dir}/ic_launcher_foreground.png")
+          EOF
+
+          npx cap copy android
+
+      - name: Accept Android Licenses & Build Debug APK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rocky-Sticker-Ghar-App-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
